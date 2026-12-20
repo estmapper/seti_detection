@@ -1,0 +1,10 @@
+version: '3.8'
+services:
+  threat-monitor:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data  # Пробрасываем папку data, чтобы графики сохранялись локально
+    env_file:
+      - .env
