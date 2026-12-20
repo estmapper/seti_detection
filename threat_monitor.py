@@ -143,7 +143,7 @@ def get_external_ip(threat):
 
 
 def get_virustotal_score(ip, api_key, config):
-    url = f"https://www.virustotal.com/api/v3/ip_addresses/{ip}"
+    url = f"https://virustotal.com/api/v3/ip_addresses/{ip}"
     headers = {"x-apikey": api_key}
     try:
         r = requests.get(url, headers=headers, timeout=config["api"]["timeout"])

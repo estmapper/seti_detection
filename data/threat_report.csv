@@ -1,0 +1,148 @@
+src_ip,dest_ip,signature,category,severity,event_count,checked_external_ip,vt_malicious,cve,cvss,risk_score,risk_level
+8.42.77.171,138.68.3.71,ET SCAN Suspicious inbound to mySQL port 3306,Potentially Bad Traffic,2,8,8.42.77.171,0,,,35.0,Средний
+8.42.77.171,138.68.3.71,ET SCAN Suspicious inbound to PostgreSQL port 5432,Potentially Bad Traffic,2,8,8.42.77.171,0,,,35.0,Средний
+8.42.77.171,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,8,8.42.77.171,0,,,35.0,Средний
+8.42.77.171,138.68.3.71,ET SCAN Suspicious inbound to Oracle SQL port 1521,Potentially Bad Traffic,2,8,8.42.77.171,0,,,35.0,Средний
+8.42.77.171,138.68.3.71,ET SCAN Potential VNC Scan 5900-5920,Attempted Information Leak,2,7,8.42.77.171,0,,,45.0,Средний
+8.42.77.171,138.68.3.71,ET SCAN Potential VNC Scan 5800-5820,Attempted Information Leak,2,7,8.42.77.171,0,,,45.0,Средний
+8.42.77.171,138.68.3.71,ET SCAN Potential SSH Scan,Attempted Information Leak,2,6,8.42.77.171,0,,,42.5,Средний
+92.63.194.33,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,4,92.63.194.33,0,,,30.0,Средний
+194.28.115.243,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,4,194.28.115.243,0,,,30.0,Средний
+185.53.91.55,138.68.3.71,ET SCAN Sipvicious Scan,Attempted Information Leak,2,4,185.53.91.55,0,,,37.5,Средний
+37.49.231.178,138.68.3.71,ET SCAN Sipvicious Scan,Attempted Information Leak,2,3,37.49.231.178,0,,,35.0,Средний
+80.211.246.121,138.68.3.71,ET SCAN Sipvicious Scan,Attempted Information Leak,2,2,80.211.246.121,0,,,32.5,Средний
+37.49.231.178,138.68.3.71,ET SCAN Sipvicious User-Agent Detected (friendly-scanner),Attempted Information Leak,2,2,37.49.231.178,0,,,32.5,Средний
+185.53.91.29,138.68.3.71,ET SCAN Sipvicious Scan,Attempted Information Leak,2,2,185.53.91.29,0,,,32.5,Средний
+185.53.91.55,138.68.3.71,ET SCAN Sipvicious User-Agent Detected (friendly-scanner),Attempted Information Leak,2,2,185.53.91.55,0,,,32.5,Средний
+185.53.91.65,138.68.3.71,ET SCAN Sipvicious Scan,Attempted Information Leak,2,2,185.53.91.65,0,,,32.5,Средний
+37.49.231.72,138.68.3.71,ET SCAN Sipvicious Scan,Attempted Information Leak,2,2,37.49.231.72,0,,,32.5,Средний
+185.53.91.29,138.68.3.71,ET SCAN Sipvicious User-Agent Detected (friendly-scanner),Attempted Information Leak,2,1,185.53.91.29,0,,,30.0,Средний
+184.105.139.67,138.68.3.71,GPL SNMP public access udp,Attempted Information Leak,2,1,184.105.139.67,0,,,30.0,Средний
+185.53.91.65,138.68.3.71,ET SCAN Sipvicious User-Agent Detected (friendly-scanner),Attempted Information Leak,2,1,185.53.91.65,0,,,30.0,Средний
+37.49.231.72,138.68.3.71,ET SCAN Sipvicious User-Agent Detected (friendly-scanner),Attempted Information Leak,2,1,37.49.231.72,0,,,30.0,Средний
+185.176.27.6,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,3,185.176.27.6,0,,,27.5,Низкий
+194.28.115.245,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,3,194.28.115.245,0,,,27.5,Низкий
+185.176.27.62,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,3,185.176.27.62,0,,,27.5,Низкий
+185.176.27.246,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,3,185.176.27.246,0,,,27.5,Низкий
+61.176.222.167,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,2,61.176.222.167,0,,,20.0,Низкий
+92.63.194.33,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 94,Misc Attack,2,2,92.63.194.33,0,,,25.0,Низкий
+43.227.231.129,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,2,43.227.231.129,0,,,20.0,Низкий
+176.119.4.12,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,176.119.4.12,0,,,25.0,Низкий
+185.176.27.58,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,185.176.27.58,0,,,25.0,Низкий
+176.119.4.73,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,176.119.4.73,0,,,25.0,Низкий
+185.253.157.100,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,185.253.157.100,0,,,25.0,Низкий
+176.119.4.29,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,176.119.4.29,0,,,25.0,Низкий
+120.52.152.16,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,120.52.152.16,0,,,25.0,Низкий
+185.176.27.50,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,185.176.27.50,0,,,25.0,Низкий
+185.211.245.168,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,185.211.245.168,0,,,25.0,Низкий
+176.119.4.50,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,176.119.4.50,0,,,25.0,Низкий
+185.255.31.6,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,185.255.31.6,0,,,25.0,Низкий
+185.176.27.2,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,185.176.27.2,0,,,25.0,Низкий
+185.176.27.102,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,185.176.27.102,0,,,25.0,Низкий
+5.188.206.22,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,5.188.206.22,0,,,25.0,Низкий
+176.119.4.35,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,176.119.4.35,0,,,25.0,Низкий
+185.244.25.145,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,185.244.25.145,0,,,25.0,Низкий
+176.119.4.18,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,176.119.4.18,0,,,25.0,Низкий
+92.63.194.28,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,92.63.194.28,0,,,25.0,Низкий
+190.61.31.105,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,2,190.61.31.105,0,,,20.0,Низкий
+109.248.9.13,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,109.248.9.13,0,,,25.0,Низкий
+92.53.76.213,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 93,Misc Attack,2,2,92.53.76.213,0,,,25.0,Низкий
+176.119.4.9,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,176.119.4.9,0,,,25.0,Низкий
+59.47.71.13,138.68.3.71,ET SCAN Suspicious inbound to mySQL port 3306,Potentially Bad Traffic,2,2,59.47.71.13,0,,,20.0,Низкий
+176.119.4.77,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,176.119.4.77,0,,,25.0,Низкий
+176.119.4.22,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,176.119.4.22,0,,,25.0,Низкий
+88.214.26.54,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 87,Misc Attack,2,2,88.214.26.54,0,,,25.0,Низкий
+45.62.211.169,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,2,45.62.211.169,0,,,20.0,Низкий
+176.119.4.37,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,176.119.4.37,0,,,25.0,Низкий
+78.128.112.98,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,78.128.112.98,0,,,25.0,Низкий
+31.192.108.68,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,31.192.108.68,0,,,25.0,Низкий
+92.63.194.38,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,92.63.194.38,0,,,25.0,Низкий
+92.53.90.179,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,92.53.90.179,0,,,25.0,Низкий
+92.63.194.18,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,92.63.194.18,0,,,25.0,Низкий
+92.53.90.212,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,92.53.90.212,0,,,25.0,Низкий
+92.63.194.43,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,2,92.63.194.43,0,,,25.0,Низкий
+61.176.222.167,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 56,Misc Attack,2,1,61.176.222.167,0,,,22.5,Низкий
+80.211.246.121,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 76,Misc Attack,2,1,80.211.246.121,0,,,22.5,Низкий
+37.49.231.178,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 24,Misc Attack,2,1,37.49.231.178,0,,,22.5,Низкий
+205.209.162.131,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,205.209.162.131,0,,,17.5,Низкий
+113.10.171.28,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,113.10.171.28,0,,,17.5,Низкий
+43.227.231.129,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 32,Misc Attack,2,1,43.227.231.129,0,,,22.5,Низкий
+198.108.67.99,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,198.108.67.99,0,,,22.5,Низкий
+199.231.226.166,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,199.231.226.166,0,,,17.5,Низкий
+185.176.27.38,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.176.27.38,0,,,22.5,Низкий
+185.244.25.105,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.244.25.105,0,,,22.5,Низкий
+185.211.245.157,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.211.245.157,0,,,22.5,Низкий
+122.10.90.9,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,122.10.90.9,0,,,17.5,Низкий
+58.215.57.185,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,58.215.57.185,0,,,17.5,Низкий
+82.202.209.155,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 79,Misc Attack,2,1,82.202.209.155,0,,,22.5,Низкий
+176.119.4.51,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,176.119.4.51,0,,,22.5,Низкий
+185.176.27.98,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.176.27.98,0,,,22.5,Низкий
+198.108.67.100,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,198.108.67.100,0,,,22.5,Низкий
+66.240.236.119,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 62,Misc Attack,2,1,66.240.236.119,0,,,22.5,Низкий
+5.188.206.22,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 5,Misc Attack,2,1,5.188.206.22,0,,,22.5,Низкий
+176.119.4.49,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,176.119.4.49,0,,,22.5,Низкий
+185.244.25.145,138.68.3.71,ET COMPROMISED Known Compromised or Hostile Host Traffic TCP group 46,Misc Attack,2,1,185.244.25.145,0,,,22.5,Низкий
+198.108.67.78,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,198.108.67.78,0,,,22.5,Низкий
+88.202.190.148,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 86,Misc Attack,2,1,88.202.190.148,0,,,22.5,Низкий
+92.63.194.28,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 94,Misc Attack,2,1,92.63.194.28,0,,,22.5,Низкий
+212.118.117.245,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,212.118.117.245,0,,,17.5,Низкий
+5.42.250.179,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,5.42.250.179,0,,,17.5,Низкий
+59.47.71.13,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 49,Misc Attack,2,1,59.47.71.13,0,,,22.5,Низкий
+58.218.213.6,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 44,Misc Attack,2,1,58.218.213.6,0,,,22.5,Низкий
+91.245.36.26,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 92,Misc Attack,2,1,91.245.36.26,0,,,22.5,Низкий
+120.192.150.234,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,120.192.150.234,0,,,17.5,Низкий
+198.108.67.51,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,198.108.67.51,0,,,22.5,Низкий
+176.119.4.11,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,176.119.4.11,0,,,22.5,Низкий
+89.248.168.51,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 89,Misc Attack,2,1,89.248.168.51,0,,,22.5,Низкий
+45.62.211.169,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 35,Misc Attack,2,1,45.62.211.169,0,,,22.5,Низкий
+103.94.2.20,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,103.94.2.20,0,,,17.5,Низкий
+78.128.112.98,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 73,Misc Attack,2,1,78.128.112.98,0,,,22.5,Низкий
+185.176.27.34,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.176.27.34,0,,,22.5,Низкий
+82.202.197.192,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 79,Misc Attack,2,1,82.202.197.192,0,,,22.5,Низкий
+37.49.231.125,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 24,Misc Attack,2,1,37.49.231.125,0,,,22.5,Низкий
+31.192.108.68,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 19,Misc Attack,2,1,31.192.108.68,0,,,22.5,Низкий
+92.63.194.38,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 94,Misc Attack,2,1,92.63.194.38,0,,,22.5,Низкий
+5.101.40.81,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 3,Misc Attack,2,1,5.101.40.81,0,,,22.5,Низкий
+31.163.158.140,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 18,Misc Attack,2,1,31.163.158.140,0,,,22.5,Низкий
+176.119.4.39,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,176.119.4.39,0,,,22.5,Низкий
+71.6.199.23,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 67,Misc Attack,2,1,71.6.199.23,0,,,22.5,Низкий
+185.244.25.167,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.244.25.167,0,,,22.5,Низкий
+172.93.97.106,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,172.93.97.106,0,,,17.5,Низкий
+176.119.4.28,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,176.119.4.28,0,,,22.5,Низкий
+80.82.77.33,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 77,Misc Attack,2,1,80.82.77.33,0,,,22.5,Низкий
+92.53.90.179,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 94,Misc Attack,2,1,92.53.90.179,0,,,22.5,Низкий
+92.63.194.18,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 94,Misc Attack,2,1,92.63.194.18,0,,,22.5,Низкий
+183.62.210.228,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,183.62.210.228,0,,,17.5,Низкий
+71.6.232.4,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 67,Misc Attack,2,1,71.6.232.4,0,,,22.5,Низкий
+107.175.128.157,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,107.175.128.157,0,,,17.5,Низкий
+122.60.171.48,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,122.60.171.48,0,,,17.5,Низкий
+187.188.85.53,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,187.188.85.53,0,,,17.5,Низкий
+89.248.167.131,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 89,Misc Attack,2,1,89.248.167.131,0,,,22.5,Низкий
+109.248.9.14,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,109.248.9.14,0,,,22.5,Низкий
+92.53.90.212,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 94,Misc Attack,2,1,92.53.90.212,0,,,22.5,Низкий
+185.176.27.14,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.176.27.14,0,,,22.5,Низкий
+185.253.157.102,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.253.157.102,0,,,22.5,Низкий
+58.48.32.199,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 45,Misc Attack,2,1,58.48.32.199,0,,,22.5,Низкий
+88.202.190.157,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 86,Misc Attack,2,1,88.202.190.157,0,,,22.5,Низкий
+185.176.27.30,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.176.27.30,0,,,22.5,Низкий
+123.161.205.21,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,123.161.205.21,0,,,17.5,Низкий
+185.176.27.26,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.176.27.26,0,,,22.5,Низкий
+119.180.27.2,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,119.180.27.2,0,,,17.5,Низкий
+80.211.172.233,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 76,Misc Attack,2,1,80.211.172.233,0,,,22.5,Низкий
+119.57.173.243,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,119.57.173.243,0,,,17.5,Низкий
+61.219.11.151,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 57,Misc Attack,2,1,61.219.11.151,0,,,22.5,Низкий
+185.255.31.78,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.255.31.78,0,,,22.5,Низкий
+213.14.156.109,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,213.14.156.109,0,,,17.5,Низкий
+112.140.186.244,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,112.140.186.244,0,,,17.5,Низкий
+221.229.166.37,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,221.229.166.37,0,,,17.5,Низкий
+37.49.228.121,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 24,Misc Attack,2,1,37.49.228.121,0,,,22.5,Низкий
+5.141.67.237,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 4,Misc Attack,2,1,5.141.67.237,0,,,22.5,Низкий
+176.119.4.26,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,176.119.4.26,0,,,22.5,Низкий
+92.63.194.43,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 94,Misc Attack,2,1,92.63.194.43,0,,,22.5,Низкий
+138.68.3.71,198.199.99.226,ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management,Not Suspicious Traffic,3,1,138.68.3.71,0,,,3.5,Низкий
+205.209.158.36,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,205.209.158.36,0,,,17.5,Низкий
+198.108.67.90,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,198.108.67.90,0,,,22.5,Низкий
+116.112.214.134,138.68.3.71,ET SCAN Suspicious inbound to MSSQL port 1433,Potentially Bad Traffic,2,1,116.112.214.134,0,,,17.5,Низкий
+185.244.25.216,138.68.3.71,ET DROP Dshield Block Listed Source group 1,Misc Attack,2,1,185.244.25.216,0,,,22.5,Низкий
+1.169.38.217,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 1,Misc Attack,2,1,1.169.38.217,0,,,22.5,Низкий
+46.100.43.82,138.68.3.71,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 36,Misc Attack,2,1,46.100.43.82,0,,,22.5,Низкий
