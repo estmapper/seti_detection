@@ -93,3 +93,20 @@ pip install -r requirements.txt
 cp .env.example .env
 
 # 5. Убедиться, что файл с логами лежит в папке data/
+
+# 6. Запуск анализа
+
+threat_report.json (или .csv) — отчёт со всеми полями риска
+top_categories.png — топ категорий атак
+risk_levels.png — распределение угроз по уровням риска
+Также создаётся файл threat_monitor.log с журналом работы.
+Аргументы командной строки
+--log-file
+Путь к файлу логов (переопределяет config.yaml)
+--format
+Формат отчёта: json или csv
+
+
+Пример:
+
+python threat_monitor.py --log-file data/eve.json --format csv

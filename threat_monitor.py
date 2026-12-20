@@ -12,7 +12,7 @@ import time
 from collections import defaultdict
 
 import matplotlib
-matplotlib.use("Agg")  # headless-рендеринг: обязательно для Docker/Flask без экрана
+matplotlib.use("Agg")  # headless-рендеринг: обязательно для работы без графического интерфейса
 import matplotlib.pyplot as plt
 import pandas as pd
 import requests
@@ -22,7 +22,6 @@ from dotenv import load_dotenv
 # ---------------------------------------------------------------------------
 # Константы и веса (Блок А: параметры формулы риска)
 # ---------------------------------------------------------------------------
-# В Suricata severity=1 — наивысший приоритет, 3 — информационный
 SEVERITY_BASE = {1: 40, 2: 25, 3: 10}
 
 CATEGORY_WEIGHTS = {
@@ -33,7 +32,7 @@ CATEGORY_WEIGHTS = {
     "Detection of a Network Scan": 1.0,
     "Misc Attack": 0.8,
     "Generic Protocol Command Decode": 0.5,
-    "Potential Corporate Privacy Violation": 0.3,   # часто корпоративный «шум»
+    "Potential Corporate Privacy Violation": 0.3,
     "Not Suspicious Traffic": 0.1,
 }
 DEFAULT_CATEGORY_WEIGHT = 0.6
@@ -42,7 +41,6 @@ RISK_CRITICAL = 80
 RISK_HIGH = 60
 RISK_MEDIUM = 30
 
-# Маппинг известных сигнатур на CVE (для обогащения через Vulners).
 SIGNATURE_CVE_MAP = {
     "ET EXPLOIT Possible ZyXELs ZynOS Configuration Download Attempt (Contains Passwords)": "CVE-2014-4019",
 }
@@ -61,11 +59,7 @@ logging.basicConfig(
 logger = logging.getLogger("threat_monitor")
 
 
-# ---------------------------------------------------------------------------
-# Конфигурация и парсинг
-# ---------------------------------------------------------------------------
-def load_config(path: str = "config.yaml") -> dict:
-    """Загрузка конфигурации. Скрипт не падает аварийно без файла."""
+def load_config(path="config.yaml"):
     try:
         with open(path, "r", encoding="utf-8") as f:
             return yaml.safe_load(f)
@@ -77,11 +71,8 @@ def load_config(path: str = "config.yaml") -> dict:
         sys.exit(1)
 
 
-def parse_eve_logs(path: str) -> defaultdict:
-    """
-    Этап 1. Читает Suricata EVE JSON построчно,
-    группирует алерты по паре (источник, сигнатура).
-    """
+def parse_eve_logs(path):
+    """Этап 1. Читает реальный Suricata EVE JSON построчно."""
     threats = defaultdict(lambda: {
         "count": 0, "src_ip": "", "dest_ip": "",
         "signature": "", "category": "", "severity": 3,
@@ -129,11 +120,7 @@ def parse_eve_logs(path: str) -> defaultdict:
     return threats
 
 
-# ---------------------------------------------------------------------------
-# Работа с IP
-# ---------------------------------------------------------------------------
-def is_public_ip(ip_str: str) -> bool:
-    """True, если адрес публичный (не приватный, не широковещательный и т.д.)."""
+def is_public_ip(ip_str):
     try:
         ip = ipaddress.ip_address(ip_str)
         return not (
@@ -144,12 +131,8 @@ def is_public_ip(ip_str: str) -> bool:
         return False
 
 
-def get_external_ip(threat: dict):
-    """
-    Блок А (корреляция): выбираем внешний IP для проверки в VirusTotal.
-    - Исходящая атака (заряженный хост → интернет): проверяем внешний таргет.
-    - Входящая атака (интернет → наш хост): проверяем атакующего.
-    """
+def get_external_ip(threat):
+    """Блок А: выбираем внешний IP для проверки в VirusTotal."""
     src = threat.get("src_ip", "")
     dst = threat.get("dest_ip", "")
     if is_public_ip(dst) and not is_public_ip(src):
@@ -159,11 +142,7 @@ def get_external_ip(threat: dict):
     return None
 
 
-# ---------------------------------------------------------------------------
-# Внешние API
-# ---------------------------------------------------------------------------
-def get_virustotal_score(ip: str, api_key: str, config: dict) -> int:
-    """Количество вердиктов malicious+suspicious для IP из VirusTotal."""
+def get_virustotal_score(ip, api_key, config):
     url = f"https://www.virustotal.com/api/v3/ip_addresses/{ip}"
     headers = {"x-apikey": api_key}
     try:
@@ -182,8 +161,7 @@ def get_virustotal_score(ip: str, api_key: str, config: dict) -> int:
     return 0
 
 
-def get_vulners_cvss(cve_id: str, config: dict):
-    """CVSS-балл для CVE из Vulners. Возвращает None без ключа или при ошибке."""
+def get_vulners_cvss(cve_id, config):
     api_key = os.getenv("VULNERS_API_KEY", "")
     if not api_key:
         return None
@@ -202,19 +180,7 @@ def get_vulners_cvss(cve_id: str, config: dict):
     return None
 
 
-# ---------------------------------------------------------------------------
-# Оценка риска (Блок А)
-# ---------------------------------------------------------------------------
-def calculate_risk_score(severity, category, count, max_count,
-                         vt_malicious=0, cvss=None) -> float:
-    """
-    Формула риска (описана в README):
-      base  = severity_base * category_weight      (0..60)
-      freq  = (count / max_count) * 20             (0..20)
-      vt    = min(vt_malicious, 20) / 20 * 20      (0..20)
-      cvss  = (cvss / 10) * 15, если известно      (0..15)
-      risk  = min(base + freq + vt + cvss, 100)
-    """
+def calculate_risk_score(severity, category, count, max_count, vt_malicious=0, cvss=None):
     base = SEVERITY_BASE.get(severity, 10) * CATEGORY_WEIGHTS.get(category, DEFAULT_CATEGORY_WEIGHT)
     freq = (count / max_count) * 20 if max_count > 0 else 0
     vt = (min(vt_malicious, 20) / 20) * 20
@@ -222,7 +188,7 @@ def calculate_risk_score(severity, category, count, max_count,
     return round(min(base + freq + vt + cvss_bonus, 100), 2)
 
 
-def get_risk_level(score: float) -> str:
+def get_risk_level(score):
     if score >= RISK_CRITICAL:
         return "Критический"
     if score >= RISK_HIGH:
@@ -232,11 +198,7 @@ def get_risk_level(score: float) -> str:
     return "Низкий"
 
 
-# ---------------------------------------------------------------------------
-# Реагирование (Этап 3 + Блок А)
-# ---------------------------------------------------------------------------
-def respond_to_threat(src_ip: str, signature: str, level: str) -> None:
-    """Разное реагирование в зависимости от уровня риска."""
+def respond_to_threat(src_ip, signature, level):
     if level == "Критический":
         logger.critical(f"🚨 КРИТИЧЕСКИЙ: имитация блокировки {src_ip} ({signature}) на фаерволе.")
     elif level == "Высокий":
@@ -247,10 +209,7 @@ def respond_to_threat(src_ip: str, signature: str, level: str) -> None:
         logger.info(f"🔵 НИЗКИЙ: событие {src_ip} ({signature}) записано в журнал.")
 
 
-# ---------------------------------------------------------------------------
-# Отчёт и графики (Этап 4)
-# ---------------------------------------------------------------------------
-def save_report(df: pd.DataFrame, config: dict) -> str:
+def save_report(df, config):
     report_dir = config["paths"]["report_dir"]
     fmt = config["paths"]["report_format"]
     os.makedirs(report_dir, exist_ok=True)
@@ -263,23 +222,20 @@ def save_report(df: pd.DataFrame, config: dict) -> str:
         df.to_json(path, orient="records", force_ascii=False, indent=2)
 
     logger.info(f"Отчёт сохранён: {path}")
-    return path
 
 
-def build_plots(df: pd.DataFrame, config: dict) -> str:
+def build_plots(df, config):
     report_dir = config["paths"]["report_dir"]
     os.makedirs(report_dir, exist_ok=True)
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 6))
 
-    # 1. Топ-5 категорий (базовое задание)
     top = df.groupby("category").size().sort_values(ascending=False).head(5)
     axes[0].barh(top.index, top.values, color="steelblue")
     axes[0].set_xlabel("Количество алертов")
     axes[0].set_title("Топ-5 категорий атак")
     axes[0].invert_yaxis()
 
-    # 2. Распределение по уровням риска (Блок А)
     levels = df["risk_level"].value_counts()
     colors_map = {
         "Критический": "#d32f2f",
@@ -296,16 +252,10 @@ def build_plots(df: pd.DataFrame, config: dict) -> str:
     plt.savefig(path, dpi=150)
     plt.close(fig)
     logger.info(f"График сохранён: {path}")
-    return path
 
 
-# ---------------------------------------------------------------------------
-# Основной пайплайн
-# ---------------------------------------------------------------------------
-def run_analysis(config: dict):
-    """Полный цикл: парсинг → обогащение → оценка риска → отчёт → график."""
+def run_analysis(config):
     load_dotenv()
-
     threats = parse_eve_logs(config["paths"]["log_file"])
     if not threats:
         logger.warning("Алерты не найдены. Отчёт и график не создаются.")
@@ -320,23 +270,21 @@ def run_analysis(config: dict):
     vt_checks = 0
 
     for key, t in threats.items():
-        # 1) Корреляция с VirusTotal по внешнему IP
         external_ip = get_external_ip(t)
         vt_malicious = 0
+
         if external_ip and vt_key and vt_checks < max_vt:
             vt_malicious = get_virustotal_score(external_ip, vt_key, config)
             vt_checks += 1
-            time.sleep(vt_delay)  # бережно к лимитам бесплатного тарифа
+            time.sleep(vt_delay)
         elif external_ip and not vt_key:
             logger.info(f"VT ключ отсутствует — {external_ip} без обогащения (демо-режим).")
 
-        # 2) Обогащение через Vulners (если сигнатура маппится на CVE)
         cvss = None
         cve = SIGNATURE_CVE_MAP.get(t["signature"])
         if cve:
             cvss = get_vulners_cvss(cve, config)
 
-        # 3) Оценка риска и уровня
         risk = calculate_risk_score(
             t["severity"], t["category"], t["count"], max_count, vt_malicious, cvss
         )
@@ -357,18 +305,21 @@ def run_analysis(config: dict):
             "risk_level": level,
         })
 
-        # 4) Реагирование
         respond_to_threat(t["src_ip"], t["signature"], level)
 
     df = pd.DataFrame(results)
-    save_report(df, config)
-    build_plots(df, config)
-    return results, df
+
+    # Сортировка результатов перед сохранением
+    risk_order = {"Критический": 0, "Высокий": 1, "Средний": 2, "Низкий": 3}
+    df["risk_rank"] = df["risk_level"].map(risk_order)
+    df_sorted = df.sort_values(by=["risk_rank", "event_count"], ascending=[True, False])
+    df_sorted = df_sorted.drop(columns=["risk_rank"])
+
+    save_report(df_sorted, config)
+    build_plots(df_sorted, config)
+    return results, df_sorted
 
 
-# ---------------------------------------------------------------------------
-# CLI (Блок Б)
-# ---------------------------------------------------------------------------
 def main():
     load_dotenv()
     parser = argparse.ArgumentParser(description="Автоматизированный мониторинг угроз")

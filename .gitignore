@@ -1,7 +1,4 @@
 .env
 __pycache__/
 venv/
-data/*.png
-data/*.json
-data/*.csv
-*.log
+.idea/
