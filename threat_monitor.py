@@ -1,204 +1,337 @@
+"""
+Автоматизированный мониторинг угроз.
+Источники: Suricata EVE JSON + VirusTotal + Vulners.
+"""
 import argparse
+import ipaddress
 import json
 import logging
 import os
 import sys
 import time
-import random
 from collections import defaultdict
-import pandas as pd
+
 import matplotlib
-matplotlib.use('Agg') # Важно для работы в Docker/Flask без графического интерфейса
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import pandas as pd
 import requests
 import yaml
 from dotenv import load_dotenv
 
-# Настройка логирования (Блок Б)
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+# ---------------------------------------------------------------------------
+# Константы
+# ---------------------------------------------------------------------------
+SEVERITY_BASE = {1: 40, 2: 25, 3: 10}
+
+CATEGORY_WEIGHTS = {
+    "A Network Trojan was detected": 1.5,
+    "Attempted Administrator Privilege Gain": 1.5,
+    "Web Application Attack": 1.3,
+    "Attempted Information Leak": 1.1,
+    "Detection of a Network Scan": 1.0,
+    "Misc Attack": 0.8,
+    "Generic Protocol Command Decode": 0.5,
+    "Potential Corporate Privacy Violation": 0.3,
+    "Not Suspicious Traffic": 0.1,
+}
+DEFAULT_WEIGHT = 0.6
+
+# Маппинг сигнатур на CVE (для Vulners)
+SIGNATURE_CVE_MAP = {
+    "ET EXPLOIT Possible ZyXELs ZynOS Configuration Download Attempt (Contains Passwords)": "CVE-2014-4019",
+}
+
+# ---------------------------------------------------------------------------
+# Логирование
+# ---------------------------------------------------------------------------
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)-8s | %(message)s",
+    handlers=[
+        logging.FileHandler("threat_monitor.log", encoding="utf-8"),
+        logging.StreamHandler(sys.stdout),
+    ],
+)
 logger = logging.getLogger(__name__)
 
-def load_config(config_path="config.yaml"):
+
+# ---------------------------------------------------------------------------
+# Конфиг
+# ---------------------------------------------------------------------------
+def load_config(path="config.yaml"):
     try:
-        with open(config_path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             return yaml.safe_load(f)
     except Exception as e:
-        logger.error(f"Ошибка загрузки конфига: {e}")
+        logger.error(f"Ошибка конфигурации: {e}")
         sys.exit(1)
 
-def parse_logs(log_file):
-    """Этап 1: Парсинг логов Suricata"""
-    threats = defaultdict(lambda: {"count": 0, "cves": set(), "src_ip": ""})
-    if not os.path.exists(log_file):
-        logger.warning(f"Файл логов {log_file} не найден. Пропускаем.")
+
+# ---------------------------------------------------------------------------
+# Парсинг логов Suricata
+# ---------------------------------------------------------------------------
+def parse_eve_logs(path):
+    threats = defaultdict(lambda: {
+        "count": 0, "src_ip": "", "dest_ip": "",
+        "signature": "", "category": "", "severity": 3,
+    })
+
+    if not os.path.exists(path):
+        logger.warning(f"Файл не найден: {path}")
         return threats
 
     try:
-        with open(log_file, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             for line in f:
+                line = line.strip()
+                if not line:
+                    continue
                 try:
                     event = json.loads(line)
-                    if event.get("event_type") == "alert":
-                        alert = event.get("alert", {})
-                        src_ip = event.get("src_ip", "unknown")
-                        cve = alert.get("cve")
-                        sig = alert.get("signature", "Unknown")
-                        
-                        key = f"{src_ip}_{sig}"
-                        threats[key]["count"] += 1
-                        threats[key]["src_ip"] = src_ip
-                        if cve: threats[key]["cves"].add(cve)
                 except json.JSONDecodeError:
-                    continue # Игнорируем битые строки
+                    continue
+
+                if event.get("event_type") != "alert":
+                    continue
+
+                alert = event.get("alert", {})
+                key = f"{event.get('src_ip')}|{alert.get('signature')}"
+                t = threats[key]
+                t["count"] += 1
+                t["src_ip"] = event.get("src_ip", "")
+                t["dest_ip"] = event.get("dest_ip", "")
+                t["signature"] = alert.get("signature", "")
+                t["category"] = alert.get("category", "")
+                t["severity"] = alert.get("severity", 3)
     except Exception as e:
-        logger.error(f"Критическая ошибка чтения логов: {e}")
-    
+        logger.error(f"Ошибка чтения логов: {e}")
+
+    logger.info(f"Алертов: {sum(t['count'] for t in threats.values())}, уникальных угроз: {len(threats)}")
     return threats
 
-def get_vulners_cvss(cve_id, config):
-    """Инструмент 1: Vulners API (Поиск CVSS)"""
-    url = f"https://vulners.com/api/v3/search/lucene/?query={cve_id}"
-    try:
-        response = requests.get(url, timeout=config["api"]["timeout"])
-        response.raise_for_status()
-        data = response.json()
-        if data.get("data", {}).get("documents"):
-            return data["data"]["documents"][0].get("cvss", {}).get("score", 5.0)
-    except requests.exceptions.RequestException as e:
-        logger.warning(f"Vulners API недоступен для {cve_id}: {e}. Используем CVSS=5.0.")
-    return 5.0
 
-def get_virustotal_score(ip, api_key):
-    """Инструмент 2: VirusTotal API (Репутация IP)"""
+# ---------------------------------------------------------------------------
+# Работа с IP
+# ---------------------------------------------------------------------------
+def is_public_ip(ip):
+    try:
+        a = ipaddress.ip_address(ip)
+        return not (a.is_private or a.is_loopback or a.is_link_local
+                    or a.is_multicast or a.is_reserved or a.is_unspecified)
+    except ValueError:
+        return False
+
+
+def get_external_ip(threat):
+    src, dst = threat["src_ip"], threat["dest_ip"]
+    if is_public_ip(dst) and not is_public_ip(src):
+        return dst
+    if is_public_ip(src):
+        return src
+    return None
+
+
+# ---------------------------------------------------------------------------
+# API: VirusTotal
+# ---------------------------------------------------------------------------
+def get_vt_score(ip, api_key, timeout):
     if not api_key:
-        logger.warning(f"VT API ключ отсутствует. Имитируем оценку для IP {ip}.")
-        return random.randint(0, 5) # Демо-режим
-
-    url = f"https://www.virustotal.com/api/v3/ip_addresses/{ip}"
-    headers = {"x-apikey": api_key}
-    try:
-        response = requests.get(url, headers=headers, timeout=10)
-        if response.status_code == 429:
-            logger.warning("VirusTotal: Превышен лимит запросов (429).")
-            return 0
-        response.raise_for_status()
-        data = response.json()
-        stats = data.get("data", {}).get("attributes", {}).get("last_analysis_stats", {})
-        return stats.get("malicious", 0) + stats.get("suspicious", 0)
-    except Exception as e:
-        logger.warning(f"Ошибка VT API для {ip}: {e}.")
         return 0
+    url = f"https://www.virustotal.com/api/v3/ip_addresses/{ip}"
+    try:
+        r = requests.get(url, headers={"x-apikey": api_key}, timeout=timeout)
+        if r.status_code == 429:
+            logger.warning(f"VT: лимит запросов (429) для {ip}")
+            return 0
+        r.raise_for_status()
+        stats = r.json().get("data", {}).get("attributes", {}).get("last_analysis_stats", {})
+        return stats.get("malicious", 0) + stats.get("suspicious", 0)
+    except requests.exceptions.Timeout:
+        logger.warning(f"VT: таймаут для {ip}")
+    except requests.exceptions.RequestException as e:
+        logger.warning(f"VT: ошибка для {ip}: {e}")
+    return 0
 
-def calculate_risk_score(cvss, vt_score, count, max_count, config):
-    """Блок А: Формула оценки риска (Корреляция данных)"""
-    # Нормализация: CVSS (0-10) -> 50%, VT (0-10) -> 30%, Частота -> 20%
-    cvss_norm = (cvss / 10.0) * 50
-    vt_norm = min((vt_score / 10.0) * 30, 30) # Ограничиваем вклад VT 30 баллами
-    freq_norm = (count / max_count) * 20 if max_count > 0 else 0
-    
-    return round(cvss_norm + vt_norm + freq_norm, 2)
 
-def get_risk_level(score, config):
-    if score >= config["thresholds"]["risk_critical"]: return "Критический"
-    if score >= config["thresholds"]["risk_high"]: return "Высокий"
-    if score >= config["thresholds"]["risk_medium"]: return "Средний"
+# ---------------------------------------------------------------------------
+# API: Vulners
+# ---------------------------------------------------------------------------
+def get_vulners_cvss(cve_id, timeout):
+    api_key = os.getenv("VULNERS_API_KEY", "")
+    if not api_key:
+        return None
+    try:
+        r = requests.get(
+            "https://vulners.com/api/v3/search/lucene/",
+            params={"query": cve_id},
+            timeout=timeout,
+        )
+        if r.status_code == 429:
+            return None
+        r.raise_for_status()
+        docs = r.json().get("data", {}).get("documents", [])
+        if docs:
+            return docs[0].get("cvss", {}).get("score")
+    except requests.exceptions.RequestException as e:
+        logger.warning(f"Vulners: ошибка для {cve_id}: {e}")
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Формула риска
+# ---------------------------------------------------------------------------
+def calculate_risk(severity, category, count, max_count, vt=0, cvss=None):
+    base = SEVERITY_BASE.get(severity, 10) * CATEGORY_WEIGHTS.get(category, DEFAULT_WEIGHT)
+    freq = (count / max_count) * 20 if max_count else 0
+    vt_score = (min(vt, 20) / 20) * 20
+    cvss_bonus = (cvss / 10) * 15 if cvss else 0
+    return round(min(base + freq + vt_score + cvss_bonus, 100), 2)
+
+
+def get_risk_level(score, cfg):
+    if score >= cfg["thresholds"]["risk_critical"]:
+        return "Критический"
+    if score >= cfg["thresholds"]["risk_high"]:
+        return "Высокий"
+    if score >= cfg["thresholds"]["risk_medium"]:
+        return "Средний"
     return "Низкий"
 
-def respond_to_threat(ip, level):
-    """Этап 3: Реагирование"""
+
+# ---------------------------------------------------------------------------
+# Реагирование
+# ---------------------------------------------------------------------------
+def respond(ip, sig, level):
     if level == "Критический":
-        logger.critical(f"🚨 БЛОКИРОВКА: IP {ip} добавлен в Blacklist фаервола (Имитация).")
+        logger.critical(f"🚨 БЛОКИРОВКА {ip}: {sig}")
     elif level == "Высокий":
-        logger.warning(f"⚠️ УВЕДОМЛЕНИЕ: Отправлен алерт администратору по IP {ip}.")
+        logger.warning(f"⚠️ УВЕДОМЛЕНИЕ по {ip}: {sig}")
+    elif level == "Средний":
+        logger.info(f"🔶 В ОЧЕРЕДЬ {ip}: {sig}")
     else:
-        logger.info(f"ℹ️ ЛОГИРОВАНИЕ: Событие по IP {ip} записано в журнал.")
+        logger.info(f"🔵 ЛОГ {ip}: {sig}")
 
-def generate_reports(results, config):
-    """Этап 4: Отчёты и графики"""
-    os.makedirs(config["paths"]["report_dir"], exist_ok=True)
-    df = pd.DataFrame(results)
-    
-    # Сохранение отчёта
-    fmt = config["paths"]["report_format"]
-    report_path = os.path.join(config["paths"]["report_dir"], f"threat_report.{fmt}")
-    if fmt == "csv": df.to_csv(report_path, index=False, encoding="utf-8")
-    else: df.to_json(report_path, orient="records", force_ascii=False, indent=4)
-    logger.info(f"✅ Отчёт сохранён: {report_path}")
 
-    # Графики
+# ---------------------------------------------------------------------------
+# Отчёты и графики
+# ---------------------------------------------------------------------------
+def save_report(df, cfg):
+    os.makedirs(cfg["paths"]["report_dir"], exist_ok=True)
+    fmt = cfg["paths"]["report_format"]
+    path = os.path.join(cfg["paths"]["report_dir"], f"threat_report.{fmt}")
+    if fmt == "csv":
+        df.to_csv(path, index=False, encoding="utf-8")
+    else:
+        df.to_json(path, orient="records", force_ascii=False, indent=2)
+    logger.info(f"Отчёт: {path}")
+
+
+def save_plots(df, cfg):
+    out = cfg["paths"]["report_dir"]
+    os.makedirs(out, exist_ok=True)
+
+    # График 1: топ-5 категорий
+    top = df.groupby("category").size().nlargest(5)
     plt.figure(figsize=(10, 5))
-    
-    plt.subplot(1, 2, 1)
-    # Если данных мало, pie chart может выглядеть странно, но для ТЗ подходит
-    risk_counts = df["risk_level"].value_counts()
-    colors = {'Критический':'red', 'Высокий':'orange', 'Средний':'yellow', 'Низкий':'green'}
-    plt.pie(risk_counts, labels=risk_counts.index, autopct='%1.1f%%', 
-            colors=[colors.get(x, 'gray') for x in risk_counts.index])
-    plt.title("Распределение угроз по уровню риска")
-    
-    plt.subplot(1, 2, 2)
-    top_ips = df.sort_values("event_count", ascending=False).head(5)
-    plt.barh(top_ips["src_ip"], top_ips["event_count"], color="skyblue")
-    plt.title("Топ-5 источников атак")
-    plt.xlabel("Количество событий")
-    
+    plt.barh(top.index, top.values, color="steelblue")
+    plt.xlabel("Количество алертов")
+    plt.title("Топ-5 категорий атак")
+    plt.gca().invert_yaxis()
     plt.tight_layout()
-    plot_path = os.path.join(config["paths"]["report_dir"], "risk_analysis.png")
-    plt.savefig(plot_path, dpi=300)
-    logger.info(f"✅ График сохранён: {plot_path}")
+    plt.savefig(os.path.join(out, "top_categories.png"), dpi=150)
+    plt.close()
 
-def run_analysis(config):
-    """Основная функция анализа, вызывается и из CLI, и из Flask"""
+    # График 2: распределение по уровням риска (Блок А)
+    levels = df["risk_level"].value_counts()
+    colors = {"Критический": "#d32f2f", "Высокий": "#f57c00",
+              "Средний": "#fbc02d", "Низкий": "#388e3c"}
+    plt.figure(figsize=(7, 7))
+    plt.pie(levels.values, labels=levels.index, autopct="%1.1f%%",
+            colors=[colors.get(x, "#999") for x in levels.index])
+    plt.title("Распределение угроз по уровню риска")
+    plt.tight_layout()
+    plt.savefig(os.path.join(out, "risk_levels.png"), dpi=150)
+    plt.close()
+
+    logger.info(f"Графики: {out}/top_categories.png, {out}/risk_levels.png")
+
+
+# ---------------------------------------------------------------------------
+# Основной цикл
+# ---------------------------------------------------------------------------
+def run(cfg):
+    load_dotenv()
+    threats = parse_eve_logs(cfg["paths"]["log_file"])
+    if not threats:
+        logger.warning("Угроз не найдено.")
+        return []
+
     vt_key = os.getenv("VIRUSTOTAL_API_KEY", "")
-    
-    raw_threats = parse_logs(config["paths"]["log_file"])
-    if not raw_threats: return []
+    max_vt = cfg["api"]["max_vt_checks"]
+    timeout = cfg["api"]["timeout"]
+    max_count = max(t["count"] for t in threats.values())
 
     results = []
-    max_count = max(t["count"] for t in raw_threats.values())
+    vt_used = 0
 
-    for key, data in raw_threats.items():
-        if not data["cves"]: continue
-        
-        cve_id = list(data["cves"])[0]
-        cvss = get_vulners_cvss(cve_id, config)
-        vt_score = get_virustotal_score(data["src_ip"], vt_key)
-        
-        if cvss >= config["thresholds"]["cvss_min"]:
-            risk_score = calculate_risk_score(cvss, vt_score, data["count"], max_count, config)
-            risk_level = get_risk_level(risk_score, config)
-            
-            results.append({
-                "src_ip": data["src_ip"],
-                "cve": cve_id,
-                "cvss": cvss,
-                "vt_malicious": vt_score,
-                "event_count": data["count"],
-                "risk_score": risk_score,
-                "risk_level": risk_level
-            })
-            
-            respond_to_threat(data["src_ip"], risk_level)
-            time.sleep(0.2) # Защита от Rate Limit
+    for t in threats.values():
+        ext_ip = get_external_ip(t)
+        vt = 0
+        if ext_ip and vt_key and vt_used < max_vt:
+            vt = get_vt_score(ext_ip, vt_key, timeout)
+            vt_used += 1
+            time.sleep(cfg["api"]["vt_delay"])
 
-    if results:
-        generate_reports(results, config)
+        cvss = None
+        cve = SIGNATURE_CVE_MAP.get(t["signature"])
+        if cve:
+            cvss = get_vulners_cvss(cve, timeout)
+
+        risk = calculate_risk(t["severity"], t["category"], t["count"], max_count, vt, cvss)
+        level = get_risk_level(risk, cfg)
+
+        results.append({
+            "src_ip": t["src_ip"],
+            "dest_ip": t["dest_ip"],
+            "signature": t["signature"],
+            "category": t["category"],
+            "severity": t["severity"],
+            "event_count": t["count"],
+            "external_ip": ext_ip,
+            "vt_malicious": vt,
+            "cve": cve,
+            "cvss": cvss,
+            "risk_score": risk,
+            "risk_level": level,
+        })
+
+        respond(t["src_ip"], t["signature"], level)
+
+    df = pd.DataFrame(results)
+    save_report(df, cfg)
+    save_plots(df, cfg)
     return results
 
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
 def main():
-    load_dotenv()
-    parser = argparse.ArgumentParser(description="Мониторинг угроз")
-    parser.add_argument("--log-file", type=str, help="Путь к логам")
-    parser.add_argument("--format", type=str, choices=["json", "csv"], help="Формат отчёта")
+    parser = argparse.ArgumentParser(description="Мониторинг угроз (консоль)")
+    parser.add_argument("--log-file", help="Путь к логам")
+    parser.add_argument("--format", choices=["json", "csv"], help="Формат отчёта")
     args = parser.parse_args()
 
-    config = load_config()
-    if args.log_file: config["paths"]["log_file"] = args.log_file
-    if args.format: config["paths"]["report_format"] = args.format
+    cfg = load_config()
+    if args.log_file:
+        cfg["paths"]["log_file"] = args.log_file
+    if args.format:
+        cfg["paths"]["report_format"] = args.format
 
-    logger.info("Запуск анализа угроз...")
-    results = run_analysis(config)
-    logger.info(f"Анализ завершён. Найдено угроз: {len(results)}")
+    results = run(cfg)
+    logger.info(f"Готово. Угроз: {len(results)}")
+
 
 if __name__ == "__main__":
     main()

@@ -1,8 +1,7 @@
 .env
 __pycache__/
-*.pyc
 venv/
-data/
-*.png
-.idea/
-.vscode/
+data/*.png
+data/*.json
+data/*.csv
+*.log

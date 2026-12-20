@@ -1,13 +1,14 @@
 paths:
-  log_file: "data/sample_eve.json"
+  log_file: "data/eve.json"
   report_dir: "data"
-  report_format: "json"  # можно изменить на "csv"
+  report_format: "json"
 
 thresholds:
-  cvss_min: 5.0          
   risk_critical: 80
   risk_high: 60
   risk_medium: 30
 
 api:
   timeout: 10
+  max_vt_checks: 5
+  vt_delay: 15
