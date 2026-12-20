@@ -10,5 +10,5 @@ thresholds:
 
 api:
   timeout: 10
-  max_vt_checks: 5
-  vt_delay: 15
+  max_vt_checks_per_run: 5  
+  vt_delay_seconds: 15      
